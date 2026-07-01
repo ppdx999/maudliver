@@ -1,7 +1,7 @@
 use maud::{Markup, html};
 use serde::{Deserialize, Serialize};
 
-use crate::framework::Page;
+use crate::framework::{Page, Update};
 
 pub struct CounterPage;
 
@@ -30,17 +30,18 @@ impl Page for CounterPage {
         Model { count: 0 }
     }
 
-    fn update(mut model: Model, event: Event, _params: serde_json::Value) -> Model {
+    fn update(mut model: Model, event: Event, _params: serde_json::Value) -> Update<Model> {
         match event {
             Event::Increment => model.count += 1,
             Event::Decrement => model.count -= 1,
         }
-        model
+        Update::Render(model)
     }
 
     fn view(model: &Model) -> Markup {
         html! {
             div id="maudliver-root" {
+                nav id="nav" { a href="/todo" { "TODO" } }
                 p id="count" { "count: " (model.count) }
                 div id="buttons" {
                     button data-event=(Event::Increment) { "+1" }

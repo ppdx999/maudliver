@@ -17,6 +17,11 @@
         return res.json();
       })
       .then(function (data) {
+        if (data.redirect) {
+          window.location.href = data.redirect;
+          return;
+        }
+
         // Apply patches
         data.patches.forEach(function (patch) {
           var el = document.getElementById(patch.id);

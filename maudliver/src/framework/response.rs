@@ -11,4 +11,6 @@ pub struct PatchEntry {
 pub struct PageResponse {
     pub patches: Vec<PatchEntry>,
     pub model: Value,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub redirect: Option<String>,
 }

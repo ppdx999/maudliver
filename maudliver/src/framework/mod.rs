@@ -6,13 +6,18 @@ pub mod response;
 use maud::Markup;
 use serde::{de::DeserializeOwned, Serialize};
 
+pub enum Update<M> {
+    Render(M),
+    Redirect(String),
+}
+
 pub trait Page {
     type Model: Serialize + DeserializeOwned;
     type Event: Serialize + DeserializeOwned + std::fmt::Display;
 
     fn path() -> &'static str;
     fn init() -> Self::Model;
-    fn update(model: Self::Model, event: Self::Event, params: serde_json::Value) -> Self::Model;
+    fn update(model: Self::Model, event: Self::Event, params: serde_json::Value) -> Update<Self::Model>;
     fn view(model: &Self::Model) -> Markup;
 }
 

@@ -52,21 +52,33 @@ async fn handle_event<P: Page>(
         serde_json::from_value(Value::String(req.event)).map_err(|_| StatusCode::BAD_REQUEST)?;
 
     let old_markup = P::view(&model);
-    let new_model = P::update(model, event, req.params);
-    let new_markup = P::view(&new_model);
-    let model_value =
-        serde_json::to_value(&new_model).map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
 
-    let patches = super::diff::diff(&old_markup, &new_markup)
-        .into_iter()
-        .map(|p| PatchEntry {
-            id: p.id,
-            html: p.html,
-        })
-        .collect();
+    match P::update(model, event, req.params) {
+        super::Update::Render(new_model) => {
+            let new_markup = P::view(&new_model);
+            let model_value =
+                serde_json::to_value(&new_model).map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
 
-    Ok(Json(PageResponse {
-        patches,
-        model: model_value,
-    }))
+            let patches = super::diff::diff(&old_markup, &new_markup)
+                .into_iter()
+                .map(|p| PatchEntry {
+                    id: p.id,
+                    html: p.html,
+                })
+                .collect();
+
+            Ok(Json(PageResponse {
+                patches,
+                model: model_value,
+                redirect: None,
+            }))
+        }
+        super::Update::Redirect(url) => {
+            Ok(Json(PageResponse {
+                patches: vec![],
+                model: serde_json::Value::Null,
+                redirect: Some(url),
+            }))
+        }
+    }
 }

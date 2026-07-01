@@ -1,12 +1,47 @@
 use axum::Json;
 use axum::http::StatusCode;
+use axum::response::Html;
+use axum::routing::get;
+use axum::Router;
+use maud::html;
 use serde_json::Value;
 
 use super::request::PageRequest;
 use super::response::PageResponse;
 use super::Page;
 
-pub fn handle_page<P: Page>(req: PageRequest) -> Result<Json<PageResponse>, StatusCode> {
+pub fn page_routes<P: Page + 'static>() -> Router {
+    Router::new().route(
+        P::path(),
+        get(render_page::<P>).post(handle_event::<P>),
+    )
+}
+
+async fn render_page<P: Page>() -> Html<String> {
+    let model = P::init();
+    let content = P::view(&model);
+    let model_json = serde_json::to_string(&model).unwrap();
+
+    let page = html! {
+        (maud::DOCTYPE)
+        html {
+            head {
+                meta charset="utf-8";
+                title { "maudliver" }
+            }
+            body {
+                (content)
+                script data-model=(model_json) src="/static/runtime.js" {}
+            }
+        }
+    };
+
+    Html(page.into_string())
+}
+
+async fn handle_event<P: Page>(
+    Json(req): Json<PageRequest>,
+) -> Result<Json<PageResponse>, StatusCode> {
     let model: P::Model = if req.model.is_null() {
         P::init()
     } else {
@@ -18,10 +53,10 @@ pub fn handle_page<P: Page>(req: PageRequest) -> Result<Json<PageResponse>, Stat
 
     let new_model = P::update(model, event);
     let html = P::view(&new_model).into_string();
-    let model_value = serde_json::to_value(&new_model).map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+    let model_value =
+        serde_json::to_value(&new_model).map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
 
     Ok(Json(PageResponse {
-        target: P::target().to_string(),
         html,
         model: model_value,
     }))

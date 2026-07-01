@@ -1,9 +1,9 @@
 (function () {
-  const scriptTag = document.querySelector("script[data-endpoint]");
-  const endpoint = scriptTag.getAttribute("data-endpoint");
+  const endpoint = window.location.pathname;
   const storageKey = "maudliver:" + endpoint;
 
   // Initialize model from script tag or LocalStorage
+  const scriptTag = document.querySelector("script[data-model]");
   const savedModel = localStorage.getItem(storageKey);
   let model = savedModel
     ? JSON.parse(savedModel)
@@ -24,9 +24,9 @@
       })
       .then(function (data) {
         // Update DOM
-        const target = document.querySelector(data.target);
-        if (target) {
-          target.outerHTML = data.html;
+        var root = document.getElementById("maudliver-root");
+        if (root) {
+          root.outerHTML = data.html;
         }
 
         // Update model

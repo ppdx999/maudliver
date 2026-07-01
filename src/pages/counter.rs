@@ -10,15 +10,21 @@ pub struct Model {
     pub count: i32,
 }
 
-#[derive(Deserialize)]
+#[derive(Serialize, Deserialize)]
 pub enum Event {
     Increment,
     Decrement,
 }
 
+crate::impl_event_display!(Event);
+
 impl Page for CounterPage {
     type Model = Model;
     type Event = Event;
+
+    fn path() -> &'static str {
+        "/counter"
+    }
 
     fn init() -> Model {
         Model { count: 0 }
@@ -34,16 +40,12 @@ impl Page for CounterPage {
 
     fn view(model: &Model) -> Markup {
         html! {
-            div id="app" {
+            div id="maudliver-root" {
                 p { "count: " (model.count) }
-                button data-event="Increment" { "+1" }
+                button data-event=(Event::Increment) { "+1" }
                 " "
-                button data-event="Decrement" { "-1" }
+                button data-event=(Event::Decrement) { "-1" }
             }
         }
-    }
-
-    fn target() -> &'static str {
-        "#app"
     }
 }

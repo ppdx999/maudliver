@@ -41,10 +41,12 @@ impl Page for CounterPage {
     fn view(model: &Model) -> Markup {
         html! {
             div id="maudliver-root" {
-                p { "count: " (model.count) }
-                button data-event=(Event::Increment) { "+1" }
-                " "
-                button data-event=(Event::Decrement) { "-1" }
+                p id="count" { "count: " (model.count) }
+                div id="buttons" {
+                    button data-event=(Event::Increment) { "+1" }
+                    " "
+                    button data-event=(Event::Decrement) { "-1" }
+                }
             }
         }
     }

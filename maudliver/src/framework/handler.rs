@@ -7,7 +7,7 @@ use maud::html;
 use serde_json::Value;
 
 use super::request::PageRequest;
-use super::response::PageResponse;
+use super::response::{PageResponse, PatchEntry};
 use super::Page;
 
 pub fn page_routes<P: Page + 'static>() -> Router {
@@ -51,13 +51,22 @@ async fn handle_event<P: Page>(
     let event: P::Event =
         serde_json::from_value(Value::String(req.event)).map_err(|_| StatusCode::BAD_REQUEST)?;
 
+    let old_markup = P::view(&model);
     let new_model = P::update(model, event);
-    let html = P::view(&new_model).into_string();
+    let new_markup = P::view(&new_model);
     let model_value =
         serde_json::to_value(&new_model).map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
 
+    let patches = super::diff::diff(&old_markup, &new_markup)
+        .into_iter()
+        .map(|p| PatchEntry {
+            id: p.id,
+            html: p.html,
+        })
+        .collect();
+
     Ok(Json(PageResponse {
-        html,
+        patches,
         model: model_value,
     }))
 }

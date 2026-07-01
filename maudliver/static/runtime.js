@@ -1,13 +1,7 @@
 (function () {
   const endpoint = window.location.pathname;
-  const storageKey = "maudliver:" + endpoint;
-
-  // Initialize model from script tag or LocalStorage
   const scriptTag = document.querySelector("script[data-model]");
-  const savedModel = localStorage.getItem(storageKey);
-  let model = savedModel
-    ? JSON.parse(savedModel)
-    : JSON.parse(scriptTag.getAttribute("data-model"));
+  let model = JSON.parse(scriptTag.getAttribute("data-model"));
 
   function sendEvent(eventName, params) {
     fetch(endpoint, {
@@ -23,15 +17,16 @@
         return res.json();
       })
       .then(function (data) {
-        // Update DOM
-        var root = document.getElementById("maudliver-root");
-        if (root) {
-          root.outerHTML = data.html;
-        }
+        // Apply patches
+        data.patches.forEach(function (patch) {
+          var el = document.getElementById(patch.id);
+          if (el) {
+            el.outerHTML = patch.html;
+          }
+        });
 
         // Update model
         model = data.model;
-        localStorage.setItem(storageKey, JSON.stringify(model));
 
         // Re-attach event listeners after DOM replacement
         attachListeners();

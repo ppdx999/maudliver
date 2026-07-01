@@ -12,7 +12,7 @@ pub trait Page {
 
     fn path() -> &'static str;
     fn init() -> Self::Model;
-    fn update(model: Self::Model, event: Self::Event) -> Self::Model;
+    fn update(model: Self::Model, event: Self::Event, params: serde_json::Value) -> Self::Model;
     fn view(model: &Self::Model) -> Markup;
 }
 

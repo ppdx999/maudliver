@@ -30,7 +30,7 @@ impl Page for CounterPage {
         Model { count: 0 }
     }
 
-    fn update(mut model: Model, event: Event) -> Model {
+    fn update(mut model: Model, event: Event, _params: serde_json::Value) -> Model {
         match event {
             Event::Increment => model.count += 1,
             Event::Decrement => model.count -= 1,

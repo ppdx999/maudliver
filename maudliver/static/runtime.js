@@ -41,7 +41,13 @@
 
       el.addEventListener("click", function (e) {
         e.preventDefault();
-        sendEvent(el.getAttribute("data-event"));
+        var params = {};
+        Array.from(el.attributes).forEach(function (attr) {
+          if (attr.name.startsWith("data-param-")) {
+            params[attr.name.slice("data-param-".length)] = attr.value;
+          }
+        });
+        sendEvent(el.getAttribute("data-event"), params);
       });
     });
 

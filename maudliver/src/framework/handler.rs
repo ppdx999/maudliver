@@ -52,7 +52,7 @@ async fn handle_event<P: Page>(
         serde_json::from_value(Value::String(req.event)).map_err(|_| StatusCode::BAD_REQUEST)?;
 
     let old_markup = P::view(&model);
-    let new_model = P::update(model, event);
+    let new_model = P::update(model, event, req.params);
     let new_markup = P::view(&new_model);
     let model_value =
         serde_json::to_value(&new_model).map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;

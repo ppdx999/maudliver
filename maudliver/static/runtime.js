@@ -32,40 +32,37 @@
 
         // Update model
         model = data.model;
-
-        // Re-attach event listeners after DOM replacement
-        attachListeners();
       });
   }
 
-  function attachListeners() {
-    // Click events on elements with data-event (excluding form children)
-    document.querySelectorAll("[data-event]").forEach(function (el) {
-      if (el.tagName === "FORM") return;
-      if (el.closest("form[data-event]")) return;
+  // Event delegation: bind once on `document`. Because the listeners live on
+  // `document` (not on individual elements), patched/replaced DOM keeps working
+  // without re-attaching. Re-attaching per element after every patch (the
+  // previous approach) double-bound listeners on nodes that weren't replaced,
+  // making their events fire multiple times.
 
-      el.addEventListener("click", function (e) {
-        e.preventDefault();
-        var params = {};
-        Array.from(el.attributes).forEach(function (attr) {
-          if (attr.name.startsWith("data-param-")) {
-            params[attr.name.slice("data-param-".length)] = attr.value;
-          }
-        });
-        sendEvent(el.getAttribute("data-event"), params);
-      });
+  // Click events on elements with data-event (excluding forms and their children)
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest("[data-event]");
+    if (!el || el.tagName === "FORM" || el.closest("form[data-event]")) return;
+
+    e.preventDefault();
+    var params = {};
+    Array.from(el.attributes).forEach(function (attr) {
+      if (attr.name.startsWith("data-param-")) {
+        params[attr.name.slice("data-param-".length)] = attr.value;
+      }
     });
+    sendEvent(el.getAttribute("data-event"), params);
+  });
 
-    // Form submit events
-    document.querySelectorAll("form[data-event]").forEach(function (form) {
-      form.addEventListener("submit", function (e) {
-        e.preventDefault();
-        const formData = new FormData(form);
-        const params = Object.fromEntries(formData.entries());
-        sendEvent(form.getAttribute("data-event"), params);
-      });
-    });
-  }
+  // Form submit events
+  document.addEventListener("submit", function (e) {
+    var form = e.target.closest("form[data-event]");
+    if (!form) return;
 
-  attachListeners();
+    e.preventDefault();
+    var params = Object.fromEntries(new FormData(form).entries());
+    sendEvent(form.getAttribute("data-event"), params);
+  });
 })();
